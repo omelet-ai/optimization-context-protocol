@@ -1,0 +1,91 @@
+{
+  "relations": [
+    {
+      "kind": "objectives",
+      "id": "distance",
+      "input": "/distance_matrix",
+      "required_fields": [
+        "/distance_matrix"
+      ],
+      "parameters": [],
+      "result": "/metrics/total_distance_m",
+      "playbooks": [
+        "objective_candidates"
+      ]
+    },
+    {
+      "kind": "objectives",
+      "id": "weighted_cost",
+      "input": "/distance_matrix",
+      "required_fields": [
+        "/distance_matrix",
+        "/vehicles/0/id"
+      ],
+      "parameters": [
+        {
+          "id": "vehicle_weight",
+          "binding": "vehicle_weight",
+          "definition": "Points per active vehicle"
+        }
+      ],
+      "result": "/metrics/weighted_cost",
+      "playbooks": [
+        "vehicle_weights",
+        "objective_candidates"
+      ]
+    },
+    {
+      "kind": "constraints",
+      "id": "visit_once",
+      "input": "/visits/0/id",
+      "required_fields": [
+        "/visits/0/id"
+      ],
+      "parameters": [],
+      "result": "/routes",
+      "playbooks": [
+        "fleet_candidates"
+      ]
+    },
+    {
+      "kind": "constraints",
+      "id": "capacity",
+      "input": "/visits/0/demand_kg",
+      "required_fields": [
+        "/visits/0/demand_kg",
+        "/vehicles/0/capacity_kg"
+      ],
+      "parameters": [],
+      "result": "/routes",
+      "playbooks": [
+        "fleet_candidates"
+      ]
+    },
+    {
+      "kind": "constraints",
+      "id": "depot_return",
+      "input": "/depot_id",
+      "required_fields": [
+        "/depot_id"
+      ],
+      "parameters": [],
+      "result": "/routes",
+      "playbooks": [
+        "time_budgets"
+      ]
+    },
+    {
+      "kind": "constraints",
+      "id": "available_fleet",
+      "input": "/vehicles/0/id",
+      "required_fields": [
+        "/vehicles/0/id"
+      ],
+      "parameters": [],
+      "result": "/metrics/vehicles_used",
+      "playbooks": [
+        "fleet_candidates"
+      ]
+    }
+  ]
+}

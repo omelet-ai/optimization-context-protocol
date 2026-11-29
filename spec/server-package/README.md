@@ -67,3 +67,5 @@ are excluded from feasible-result ranking. Authors must disclose violated or
 relaxed requirements in their result schema. Draft 1 connectors retain their
 original five-field outcome. Native job terminal success means processing ended,
 not that a feasible solution exists.
+
+The optional [server conformance profile](../../conformance/server-admission/README.md) binds seven behavioral checks to an exact server package and engine contract.

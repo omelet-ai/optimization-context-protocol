@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocp-server-conformance"
+version = "0.1.0"
+description = "Portable evidence checks for optimization server packages"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["ocp-candidate==0.4.0.dev12+publicformat3"]
+
+[project.scripts]
+ocp-server-conformance = "ocp_server_conformance.__main__:main"
+
+[tool.setuptools]
+packages = ["ocp_server_conformance"]

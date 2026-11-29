@@ -532,3 +532,7 @@ registry packages and release assets require separate scoped authorization.
 한국어: OCP는 앱·AI 에이전트와 최적화 엔진 사이의 지원 기능·요청·결과·검증을
 명시하는 인터페이스입니다. Apache-2.0으로 소스와 설명 사이트가 공개된 개발자 프리뷰이며, trial 운영과 패키지 레지스트리 출시는 별도입니다.
 [한국어 시작 안내](docs/users/GETTING_STARTED.md)를 참고하세요.
+
+### Check the optimization knowledge in a server
+
+Package the domain API, objectives, constraints and their data requirements alongside an executable comparison playbook. Run the [server conformance profile](conformance/server-admission/README.md) against the engine contract and observations from an independent host. Its seven checks cover the domain vocabulary, playbooks, customer configuration, compilation, execution evidence, saved results and host portability.
