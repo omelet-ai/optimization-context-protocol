@@ -126,6 +126,11 @@ def check(output, wheelhouses=(), with_typescript=False, selection_path=None):
         run('installed-generic', [python, '-B', 'tools/check_generic_candidate.py', '--source', source,
             '--selection', selection_path, '--expected-version', version, '--wheelhouse', wheels,
             '--output', work / 'generic'], timeout=900, report=True)
+        if 'conformance/server-admission/pyproject.toml' in selection_files:
+            installed = work / 'generic/env/bin/python'
+            run('install-server-conformance', [installed, '-I', '-m', 'pip', 'install', '--no-index',
+                '--no-build-isolation', '--no-deps', source / 'conformance/server-admission'])
+            run('server-conformance', [installed, '-I', '-B', source / 'conformance/server-admission/tests/test_profile.py'], report=True)
         if 'examples/inventory-lot-sizing/content/manifest.json' in selection_files:
             run('inventory-playbook', [work / 'generic/env/bin/python', '-IB', 'tests/installed/test_lot_sizing_playbook.py',
                 work / 'inventory'], report=True)
