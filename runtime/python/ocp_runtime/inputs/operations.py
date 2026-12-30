@@ -4,7 +4,7 @@ from jsonschema import Draft202012Validator
 
 from ocp_candidate.fingerprint import fingerprint
 from ocp_candidate.operations import EXTENSION, operations, reference
-from ocp_candidate.server_package import lint_package, validate_request, PackageError
+from ocp_candidate.server_package import error_pointer, lint_package, validate_request, PackageError
 from .prepare import _prepare_value, InputError, CONVERTER_VERSION
 
 
@@ -39,7 +39,7 @@ def prepare_operation(descriptor, operation_id, payload, *, expected, context=No
     schema = descriptor['schemas'][operation['request_schema']]
     invalid = next(Draft202012Validator(schema).iter_errors(request), None)
     if invalid is not None:
-        raise InputError('OPERATION_REQUEST_INVALID', pointer='/' + '/'.join(map(str, invalid.absolute_path)))
+        raise InputError('OPERATION_REQUEST_INVALID', pointer=error_pointer(invalid))
     effective = None
     if operation['kind'] == 'optimization':
         try:
