@@ -19,10 +19,27 @@ class PackageError(ValueError):
         self.code, self.path = code, path
 
 
+def error_pointer(error, base=""):
+    """Locate a schema error, naming a missing or unsupported field.
+
+    Follows contract.validate so generic servers report fields the same way.
+    """
+    parts = list(error.absolute_path)
+    if error.validator == "required" and isinstance(error.instance, dict):
+        parts.append(next(key for key in error.validator_value if key not in error.instance))
+    elif error.validator == "additionalProperties" and error.validator_value is False:
+        known, patterns = error.schema.get("properties", {}), error.schema.get("patternProperties", {})
+        extra = min(key for key in error.instance
+                    if key not in known and not any(re.search(pattern, key) for pattern in patterns))
+        if len(extra) <= 128:  # The caller chose this name, so do not return it at any length.
+            parts.append(extra)
+    return base + "".join("/" + str(part).replace("~", "~0").replace("/", "~1") for part in parts)
+
+
 def _check(schema, value, path):
     error = next(Draft202012Validator(schema).iter_errors(value), None)
     if error is not None:
-        raise PackageError("SCHEMA_INVALID", path + "/" + "/".join(map(str, error.absolute_path)))
+        raise PackageError("SCHEMA_INVALID", error_pointer(error, path))
 
 
 def tokens(pointer):

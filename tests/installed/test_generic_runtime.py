@@ -160,6 +160,31 @@ class Generic(unittest.TestCase):
    self.assertFalse(target.exists())
   for name in ('a-b','a' * 64):
    record=create_project(self.work/name,name);self.assertEqual(record['parameters']['package_name'],name)
+ def test_22_schema_error_pointer_names_the_field(self):
+  from ocp_candidate.server_package import PackageError,at,validate_request
+  doc=copy.deepcopy(self.doc);api=doc['api']
+  item={'type':'object','properties':{'due':{'type':'number'},'a/b~c':{'type':'number'}},'required':['due'],'additionalProperties':False}
+  doc['schemas'][api['input_schema']]={'type':'object','properties':{'jobs':{'type':'array','items':item},'capacity':{'type':'number'}},'required':['jobs','capacity'],'additionalProperties':False}
+  doc['schemas'][api['configuration_schema']]={'type':'object','properties':{'seed':{'type':'integer'}},'required':['seed'],'additionalProperties':False}
+  doc['configuration_defaults'],doc['configuration_rules']={},[]
+  good={'jobs':[{'due':1}],'capacity':2}
+  self.assertEqual(validate_request(doc,good,{'seed':1}),{'seed':1})
+  # Every reported pointer has a parent that this package's own reader resolves.
+  for value,configuration,pointer in [
+    ({'jobs':[]},{'seed':1},'/input/capacity'),({'jobs':[{}],'capacity':2},{'seed':1},'/input/jobs/0/due'),
+    ({**good,'extra':0},{'seed':1},'/input/extra'),({**good,'k'*129:0},{'seed':1},'/input'),({'jobs':[{'due':1,'a/b~c':'x'}],'capacity':2},{'seed':1},'/input/jobs/0/a~1b~0c'),
+    ({**good,'capacity':'x'},{'seed':1},'/input/capacity'),([],{'seed':1},'/input'),
+    (good,{},'/configuration/seed'),(good,{'seed':1,'speed':2},'/configuration/speed')]:
+   with self.subTest(pointer=pointer,value=value),self.assertRaises(PackageError) as caught:validate_request(doc,value,configuration)
+   self.assertEqual((caught.exception.code,caught.exception.path),('SCHEMA_INVALID',pointer))
+   at({'input':value,'configuration':configuration},pointer.rpartition('/')[0])
+ def test_23_operation_request_pointer_names_the_field(self):
+  from ocp_runtime.inputs import InputError
+  doc,op,s,p,c,a=self.operation()
+  for value,pointer in [({},'/value'),({'value':'x'},'/value'),([],'')]:
+   with self.subTest(value=value),self.assertRaises(InputError) as caught:prepare_operation(doc,op['id'],value,expected=reference(doc,op))
+   self.assertEqual(caught.exception.location.get('pointer'),pointer)
+  self.assertEqual(c,[])
 if __name__ == '__main__':
  import argparse
  from ocp_routing_ocp_server.content.engine import LibraryConnector
@@ -179,7 +204,7 @@ if __name__ == '__main__':
   suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(policy.BindingAuthorization))
   result=unittest.TextTestRunner(verbosity=2).run(suite)
  accounted=len(observed)==3 and len(WORKER_EVIDENCE)==1
- ok=result.wasSuccessful() and not result.skipped and result.testsRun==36 and accounted
+ ok=result.wasSuccessful() and not result.skipped and result.testsRun==38 and accounted
  report={'status':'PASS' if ok else 'FAIL','tests_run':result.testsRun,'errors':len(result.errors),'failures':len(result.failures),'skipped':len(result.skipped),'observed_parent_connector_execute_calls':len(observed),'durable_worker_attempts':WORKER_EVIDENCE,'execution_accounting_ok':accounted,'expected_version':VERSION,'http_transport':'in_memory_handler_only','models':0,'services_started':0,'publication_authorized':False}
  with args.output.open('x') as out:json.dump(report,out,indent=2);out.write('\n')
  print(json.dumps(report));raise SystemExit(not ok)
